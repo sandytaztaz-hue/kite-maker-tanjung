@@ -1,0 +1,4 @@
+node_modules/
+out/
+.DS_Store
+# out/ holds local main.ts test runs only; screenshots/ is committed.

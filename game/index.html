@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The Kite-Maker of Tanjung — a point-and-click adventure</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #14100c; height: 100%; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #wrap { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  canvas { width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); display: block; background: #2b1c0c; }
+  #fallback { position: absolute; color: #ffe9b0; font-family: Georgia, serif; display: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720" aria-label="The Kite-Maker of Tanjung, a point-and-click adventure game"></canvas>
+</div>
+<p id="fallback">The Kite-Maker of Tanjung needs JavaScript and a canvas to play.</p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
+<!-- The Kite-Maker of Tanjung: a complete point-and-click adventure.
+     Canvas fills the viewport at a logical 1280x720 stage. No network
+     requests: every script is a file under game/, audio is WebAudio only. -->
