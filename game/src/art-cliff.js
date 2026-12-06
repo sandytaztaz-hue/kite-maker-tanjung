@@ -21,6 +21,10 @@ export function drawCliff(ctx, state, t) {
   // Sea far below, with a fishing boat and white caps.
   ctx.fillStyle = '#2e5f8a'; ctx.fillRect(0, 470, W, 90);
   ctx.fillStyle = '#3d7fa8'; ctx.fillRect(0, 470, W, 10);
+  // A distant headland on the far shore gives the big sky a horizon to
+  // sit on — the first build's sea band met the sky in a flat straight line.
+  ctx.fillStyle = '#5b2a6e'; ctx.beginPath(); ctx.moveTo(0, 470); ctx.lineTo(0, 448); ctx.quadraticCurveTo(120, 420, 260, 452); ctx.quadraticCurveTo(320, 464, 340, 470); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7a3a8e'; ctx.beginPath(); ctx.moveTo(0, 470); ctx.lineTo(0, 458); ctx.quadraticCurveTo(100, 440, 220, 460); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
   for (let i = 0; i < 8; i++) { const y = 490 + i * 8; ctx.beginPath(); ctx.moveTo(60 + i * 90, y); ctx.lineTo(160 + i * 90, y); ctx.stroke(); }
   ctx.fillStyle = '#5d3a1e'; ctx.beginPath(); ctx.moveTo(880, 520); ctx.lineTo(980, 520); ctx.lineTo(960, 540); ctx.lineTo(900, 540); ctx.closePath(); ctx.fill();
@@ -33,17 +37,33 @@ export function drawCliff(ctx, state, t) {
   const tufts = seededScatter(83, 46, 20, 560, 1260, 640);
   for (const p of tufts) { ctx.strokeStyle = p.s > 0.5 ? '#8fd14f' : '#d8b84a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 4, p.y - 12); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 4, p.y - 13); ctx.stroke(); }
   // Wind socks streaming — the wind-reading mechanic, visible and live.
+  // Revision: the first build's socks were solid red pennants, which read
+  // as flags. Real windsocks are tapered cones with bands, so each sock is
+  // now drawn as three tapering bands (orange / cream / orange) that
+  // narrow toward the tail and flutter with the wind.
   const socks = [{ x: 180, y: 560 }, { x: 1080, y: 560 }, { x: 640, y: 545 }];
   for (const s of socks) {
     ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x, s.y - 110); ctx.stroke();
     const len = 46 + (state.windSpeed || 4) * 8;
     const dir = state.windDir || 1;
+    const flutter = Math.sin(t * 4 + s.x) * 5;
     ctx.save(); ctx.translate(s.x, s.y - 108);
-    ctx.fillStyle = '#ff7a59';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dir * len, 6 + Math.sin(t * 4 + s.x) * 5); ctx.lineTo(dir * len, 26); ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffe9a0'; ctx.fillRect(dir > 0 ? 8 : -len + 8, 8, 18, 8);
+    const bands = ['#ff7a59', '#ffe9a0', '#ff7a59'];
+    bands.forEach((c, i) => {
+      const x0 = dir * (len * i / 3), x1 = dir * (len * (i + 1) / 3);
+      const w0 = 22 - i * 6, w1 = 22 - (i + 1) * 6;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, 4 + flutter * (i + 1) / 3); ctx.lineTo(x1, 4 + w1 + flutter * (i + 1) / 3); ctx.lineTo(x0, w0); ctx.closePath(); ctx.fill();
+    });
     ctx.restore();
   }
+  // Wind streaks across the sky sell the strong wind the socks report.
+  ctx.save(); ctx.strokeStyle = 'rgba(255,240,200,0.4)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 6; i++) {
+    const sy = 90 + i * 52; const sx = ((i * 317 + t * 90) % 1400) - 60;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + 60, sy + 6, sx + 120, sy); ctx.stroke();
+  }
+  ctx.restore();
   // A kite-testing post with spare string spools at the cliff edge.
   ctx.fillStyle = '#6b4226'; ctx.fillRect(520, 600, 14, 80);
   ctx.fillStyle = '#8a5a33'; ctx.beginPath(); ctx.arc(527, 596, 18, 0, Math.PI * 2); ctx.fill();

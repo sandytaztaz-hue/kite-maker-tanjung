@@ -14,6 +14,17 @@ export function drawNight(ctx, state, t) {
   ctx.fillStyle = '#f5eeda'; ctx.beginPath(); ctx.arc(1120, 110, 42, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#d8cfae'; ctx.beginPath(); ctx.arc(1106, 100, 9, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(1132, 122, 7, 0, Math.PI * 2); ctx.fill();
   glow(ctx, 1120, 110, 130, '#f5eeda', 0.4);
+  // Paper lanterns drifting at the frame's margins — they stay visible
+  // beside the results ledger, which hides the middle of the sky.
+  const lanterns = [{ x: 110, y: 380, c: '#ff9a4d' }, { x: 1170, y: 380, c: '#ffd166' }, { x: 80, y: 58, c: '#ff5a5a' }, { x: 1200, y: 56, c: '#7fd4d1' }];
+  for (const l of lanterns) {
+    const bob = Math.sin(t * 0.8 + l.x) * 6;
+    glow(ctx, l.x, l.y + bob, 40, l.c, 0.55);
+    ctx.fillStyle = l.c;
+    ctx.beginPath(); ctx.moveTo(l.x, l.y - 16 + bob); ctx.lineTo(l.x + 12, l.y + bob); ctx.lineTo(l.x, l.y + 16 + bob); ctx.lineTo(l.x - 12, l.y + bob); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = l.c; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(l.x, l.y + 16 + bob); ctx.quadraticCurveTo(l.x + 4, l.y + 30 + bob, l.x, l.y + 36 + bob); ctx.stroke();
+  }
   // Glowing kites as lanterns overhead — the festival line, full.
   const kiteCols = [['#d7263d', '#f2b705'], ['#1b9aaa', '#f2b705'], ['#3fa34d', '#ffe9a0'], ['#3d3d4d', '#f2b705'], ['#2b3a8f', '#f2b705']];
   const done = state.festivalLine || 0;
@@ -49,6 +60,22 @@ export function drawNight(ctx, state, t) {
     ctx.fillRect(p.x - 9, p.y - 18, 18, 34);
     ctx.strokeStyle = '#0d0d1e'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(p.x - 8, p.y - 8); ctx.lineTo(p.x - 18, p.y - 26 + Math.sin(t * 3 + p.s * 8) * 6); ctx.stroke();
+  }
+  // Sparks rising from the bonfire and fireflies over the square: the
+  // lower margins of the night frame were dark and empty in the first
+  // build, and the results ledger hides the middle of the scene.
+  const sparks = seededScatter(303, 30, 480, 560, 800, 660);
+  for (const p of sparks) {
+    const rise = ((t * 24 + p.s * 120) % 120);
+    ctx.save(); ctx.globalAlpha = 0.9 - rise / 140; ctx.fillStyle = '#ffd166';
+    glow(ctx, p.x, p.y - rise, 12, '#ff9a4d', 0.5);
+    ctx.beginPath(); ctx.arc(p.x, p.y - rise, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  const flies = seededScatter(404, 18, 60, 330, 1220, 520);
+  for (const p of flies) {
+    ctx.save(); ctx.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * 1.4 + p.s * 10));
+    glow(ctx, p.x + Math.sin(t + p.s * 7) * 14, p.y, 14, '#b8ff9a', 0.6);
+    ctx.fillStyle = '#d8ffb0'; ctx.beginPath(); ctx.arc(p.x + Math.sin(t + p.s * 7) * 14, p.y, 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
   // Ground.
   ctx.fillStyle = '#1c2340'; ctx.fillRect(0, 640, W, 80);

@@ -25,7 +25,10 @@ export function applyShot(state, shot, seed) {
     setWind(state.wind, 'breeze');
   } else if (shot === 'terrace') {
     state.room = 'terrace';
-    state.nara = { x: 820, y: 500, tx: 820, ty: 500, moving: false, walkPhase: 0.2, facing: -1 };
+    // Revision: Nara stands in front of the leaf-green vat now that the
+    // vat row moved up clear of the dialogue box — at x 810 so her head
+    // does not cover the vat's label stone.
+    state.nara = { x: 810, y: 480, tx: 810, ty: 480, moving: false, walkPhase: 0.2, facing: -1 };
     state.inventory.slots = ['dyePot', 'needle', 'cloth'];
     state.inventory.selected = 'cloth';
     state.orders.jono.asked = true;
@@ -33,7 +36,7 @@ export function applyShot(state, shot, seed) {
     state.orders.jono.dyed = false;
     state.dialogue = { speaker: 'Nara', text: 'Sea-blue first — Jono\u2019s Gold Fish swims in the sea before it shines gold.' };
     state.objective = 'Dip the cloth in the sea-blue vat.';
-    state.mouse = { x: 200, y: 275 };
+    state.mouse = { x: 200, y: 250 };
     state.hover = { id: 'vat-sea', kind: 'use', label: 'Sea-blue vat — dip cloth' };
     state.raining = false;
     setWind(state.wind, 'breeze');
@@ -47,7 +50,9 @@ export function applyShot(state, shot, seed) {
     state.festivalLine = 3;
     state.dialogue = { speaker: 'Nara', text: 'Strong wind at last — Bima\u2019s storm kite can be tested now. Hold on tight!' };
     state.objective = 'Test the storm kite at the clifftop — the wind is strong.';
-    state.mouse = { x: 640, y: 480 };
+    // Mouse offset from the hotspot centre so the cursor hint pill sits
+    // clear of the test-flight ring instead of on top of it.
+    state.mouse = { x: 700, y: 420 };
     state.hover = { id: 'testFlight', kind: 'use', label: 'Test flight — fly the kite here' };
     setWind(state.wind, 'strong');
   } else if (shot === 'night') {

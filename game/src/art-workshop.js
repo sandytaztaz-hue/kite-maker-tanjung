@@ -21,6 +21,22 @@ export function drawWorkshop(ctx, state, t) {
   ctx.fillStyle = '#2e7f9e'; ctx.fillRect(896, 268, 288, 46);
   ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2;
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(920 + i * 60, 282 + i * 8); ctx.lineTo(980 + i * 60, 282 + i * 8); ctx.stroke(); }
+  // The bare wall below the window was the cover's emptiest patch: a
+  // pinned pattern sheet, a wall peg with coiled string, and a bundle of
+  // spare bamboo fill it with workshop craft.
+  ctx.fillStyle = '#f5e6c8'; ctx.fillRect(918, 356, 96, 118);
+  ctx.fillStyle = '#8a5a33'; ctx.beginPath(); ctx.arc(966, 356, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#5d3a1e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(966, 380); ctx.lineTo(996, 415); ctx.lineTo(966, 450); ctx.lineTo(936, 415); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(966, 380); ctx.lineTo(966, 450); ctx.moveTo(936, 415); ctx.lineTo(996, 415); ctx.stroke();
+  ctx.strokeStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(966, 450); ctx.quadraticCurveTo(976, 462, 966, 470); ctx.stroke();
+  ctx.fillStyle = '#5d3a1e'; ctx.beginPath(); ctx.arc(1140, 372, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#d8b878'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(1140, 396, 20, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(1140, 396, 11, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#e8d8a0'; ctx.lineWidth = 4;
+  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(838 + i * 7, 470); ctx.lineTo(846 + i * 7, 396); ctx.stroke(); }
+  ctx.fillStyle = '#d7263d'; ctx.fillRect(830, 386, 36, 10);
   // Festival line of finished kites across the ceiling beam.
   ctx.fillStyle = '#4a2c14'; ctx.fillRect(0, 52, W, 16);
   ctx.strokeStyle = '#2e1c0c'; ctx.lineWidth = 3;
@@ -30,7 +46,16 @@ export function drawWorkshop(ctx, state, t) {
   for (let i = 0; i < 5; i++) {
     const x = 180 + i * 220;
     if (i < done) drawKite(ctx, x, 130, 34, kiteCols[i][0], kiteCols[i][1], true);
-    else { ctx.save(); ctx.globalAlpha = 0.45; ctx.strokeStyle = '#e8c890'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(x, 130, 30, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#e8c890'; ctx.font = '13px Georgia'; ctx.textAlign = 'center'; ctx.fillText('empty hook', x, 132); ctx.restore(); }
+    // Empty hook: a dashed ring with a little brass hook below it — no
+    // text. The first build stamped "empty hook" five times across the
+    // beam, which read as clutter, not craft.
+    else {
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#e8c890'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, 122, 26, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, 148); ctx.lineTo(x, 162); ctx.arc(x + 5, 162, 5, Math.PI, 0, false); ctx.stroke();
+      ctx.restore();
+    }
   }
   // Workbench — the focal point, left-centre.
   ctx.fillStyle = '#5d3a1e'; ctx.fillRect(120, 430, 460, 26);

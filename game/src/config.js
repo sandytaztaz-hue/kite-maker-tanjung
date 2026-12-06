@@ -34,7 +34,7 @@ export const DYES = [
 ];
 
 export const TUNING = {
-  walkSpeed: 260,
+  walkSpeed: 340,
   windCycleSeconds: 24,
   rainEverySeconds: 55,
   rainDurationSeconds: 9,
@@ -51,6 +51,8 @@ export function dyeById(id) {
 }
 
 // Tuning note: walk speed is deliberately brisk so clicks answer at once;
-// wind cycles slowly enough to read, fast enough to feel alive.
+// 340 px/s crosses the 1280-wide stage in under 4 seconds, and hotspot
+// actions already fire on the click itself, never after the walk. Wind
+// cycles slowly enough to read, fast enough to feel alive.
 export const VERSION = '1.0.0-kite-maker';
 export const TITLE = 'The Kite-Maker of Tanjung';

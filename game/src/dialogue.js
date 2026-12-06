@@ -1,4 +1,6 @@
 // dialogue.js — lines, speakers and memory flags. NPCs remember finished orders.
+import { ORDERS } from './puzzles.js';
+
 export const LINES = {
   intro: { speaker: 'Pak Darma', text: 'Nara! Five kites by nightfall, or the festival flies without us. Talk to each customer — the kite must fit the person, not just the sky.' },
   darma0: { speaker: 'Pak Darma', text: 'Start with the cloth on the bench, child. A kite begins as paper and patience.' },
@@ -29,7 +31,7 @@ export const LINES = {
   testFail: { speaker: 'Nara', text: 'The wind is wrong for this kite — it wobbles and dips. Wait for the wind to change, then try again.' },
   needCloth: { speaker: 'Nara', text: 'I need cloth first — there is a fresh roll on the workbench.' },
   needDye: { speaker: 'Nara', text: 'This cloth is still plain. The dye terrace will give it its colour.' },
-  needFrame: { speaker: 'Nara', text: 'I need bamboo and string before the bench can make a kite.' },
+  needFrame: { speaker: 'Nara', text: 'The bench needs more than cloth — bamboo strips for the frame, and string for the tether. Bamboo lies on the bench; the string coil hangs by the window.' },
   talkFirst: { speaker: 'Nara', text: 'I should talk to the customer first — a kite must fit the person who flies it.' },
   caller: { speaker: 'Festival Caller', text: 'People of Tanjung! Five kites, five stories, one sky! The Layang-Layang Festival is open — look up!' },
   festival: { speaker: 'Pak Darma', text: 'Look at them, Nara. Five kites over Tanjung, and every one of them yours.' },
@@ -39,7 +41,17 @@ export function lineFor(key, state) {
   if (key === 'darma') {
     const n = state ? state.festivalLine : 0;
     if (n >= 5) return LINES.darma5;
-    if (n >= 3) return LINES.darma3;
+    if (n >= 1 && state) {
+      // Revision: Darma used to praise a bare count ("One kite on the
+      // line already"), which read as generic filler. He now names the
+      // kites actually finished, so his memory of the player's work is
+      // visible in the line itself.
+      const done = ORDERS.filter((o) => state.orders[o.id] && state.orders[o.id].done);
+      const names = done.map((o) => o.title).join(', ');
+      const left = 5 - n;
+      if (n === 1) return { speaker: 'Pak Darma', text: names + ' already hangs on the line — ' + done[0].customer + ' will see it tonight. ' + left + ' more to fly, child.' };
+      return { speaker: 'Pak Darma', text: 'Look at that line — ' + names + ' already fly, and the whole village will see your work tonight. ' + left + ' more to go.' };
+    }
     if (n >= 1) return LINES.darma1;
     return LINES.darma0;
   }

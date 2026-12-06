@@ -19,10 +19,14 @@ export function drawTerrace(ctx, state, t) {
   for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(640 + (i - 3) * 40, 130); ctx.lineTo(640 + (i - 3) * 260, H); ctx.lineTo(640 + (i - 2) * 260, H); ctx.lineTo(640 + (i - 2) * 40, 130); ctx.fill(); }
   // Row of six indigo dye vats receding down the terrace — the focal row.
   // Vat colours match their hotspots exactly: sea, indigo, gold, leaf, red, charcoal.
+  // Revision: the row used to run to y 545, so the red and charcoal vats
+  // (and their labels) sat behind the dialogue box (top edge y 510) and
+  // read as dim smudges. Every vat now ends above y 505 with its label
+  // clear of the dialogue box.
   const vats = [
-    { x: 200, y: 275, r: 62, dyeId: 'sea' }, { x: 430, y: 315, r: 74, dyeId: 'indigo' },
-    { x: 660, y: 355, r: 88, dyeId: 'gold' }, { x: 900, y: 405, r: 104, dyeId: 'leaf' },
-    { x: 1120, y: 465, r: 118, dyeId: 'red' }, { x: 520, y: 545, r: 58, dyeId: 'charcoal' },
+    { x: 200, y: 240, r: 58, dyeId: 'sea' }, { x: 430, y: 272, r: 68, dyeId: 'indigo' },
+    { x: 660, y: 306, r: 80, dyeId: 'gold' }, { x: 900, y: 342, r: 94, dyeId: 'leaf' },
+    { x: 1120, y: 392, r: 104, dyeId: 'red' }, { x: 520, y: 452, r: 56, dyeId: 'charcoal' },
   ];
   vats.forEach((v) => {
     const dye = DYES.find((d) => d.id === v.dyeId) || DYES[0];
@@ -59,7 +63,9 @@ export function drawTerrace(ctx, state, t) {
   const splashes = seededScatter(55, 18, 60, 480, 1220, 700);
   for (const s of splashes) { ctx.fillStyle = DYES[Math.floor(s.s * 6)].color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.ellipse(s.x, s.y, 14 + s.r * 4, 6 + s.r * 2, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.globalAlpha = 1;
-  for (let i = 0; i < 4; i++) { ctx.fillStyle = '#7a5a33'; ctx.fillRect(90 + i * 46, 560, 34, 40); ctx.fillStyle = DYES[i].color; ctx.fillRect(94 + i * 46, 556, 26, 8); }
+  // Buckets sit at y 455 now: they used to stand at y 560, hidden behind
+  // the dialogue box whenever a line was showing.
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = '#7a5a33'; ctx.fillRect(90 + i * 46, 455, 34, 40); ctx.fillStyle = DYES[i].color; ctx.fillRect(94 + i * 46, 451, 26, 8); }
   // Rain shower: scene darkens, streaks fall, steam rises thicker.
   if (state.raining) {
     ctx.fillStyle = 'rgba(20,40,70,0.28)'; ctx.fillRect(0, 0, W, H);

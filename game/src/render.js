@@ -6,7 +6,7 @@ import { drawCliff } from './art-cliff.js';
 import { drawNight } from './art-night.js';
 import { drawCharacter } from './characters.js';
 import { hotspotsFor, npcsFor, NAV, cursorFor } from './rooms.js';
-import { hotspotRing, label, roundRect, glow } from './art.js';
+import { hotspotRing, roundRect, glow, drawKite } from './art.js';
 import { drawItemIcon, itemLabel } from './inventory.js';
 import { gradeFor } from './puzzles.js';
 import { isMuted } from './audio.js';
@@ -35,8 +35,10 @@ export function drawHotspots(ctx, state, t) {
   for (const h of hotspotsFor(state.room)) {
     const hovered = state.hover && state.hover.id === h.id;
     hotspotRing(ctx, h.x, h.y, h.r * 0.55, t, hovered);
-    if (hovered) label(ctx, cursorFor(h.kind) + ' — ' + h.label, h.x, h.y - h.r * 0.55 - 26, { size: 14 });
-    else if (h.kind === 'talk' || h.kind === 'use') {
+    // No label here: the cursor hint next to the mouse (drawHUD) already
+    // names the hovered hotspot. A second anchored label printed the same
+    // text twice in every frame and collided with character name tags.
+    if (!hovered && (h.kind === 'talk' || h.kind === 'use')) {
       // Small pulsing dot marks usable hotspots even without hovering.
       ctx.save(); ctx.fillStyle = 'rgba(255,214,120,0.95)';
       ctx.beginPath(); ctx.arc(h.x, h.y - h.r * 0.55 - 4, 4 + Math.sin(t * 3) * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
@@ -172,7 +174,9 @@ export function drawTitle(ctx, state, t) {
 export function drawResults(ctx, state, t) {
   drawNight(ctx, state, t);
   const g = gradeFor(state);
-  ctx.fillStyle = 'rgba(10,10,30,0.72)'; ctx.fillRect(0, 0, 1280, 720);
+  // Lighter dim than before (0.72 hid the glowing festival kites behind
+  // the panel); the night sky now reads through around the ledger.
+  ctx.fillStyle = 'rgba(10,10,30,0.5)'; ctx.fillRect(0, 0, 1280, 720);
   ctx.fillStyle = 'rgba(16,12,10,0.92)'; roundRect(ctx, 240, 70, 800, 540, 18); ctx.fill();
   ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 3; roundRect(ctx, 240, 70, 800, 540, 18); ctx.stroke();
   ctx.fillStyle = '#ffe9b0'; ctx.font = 'bold 34px Georgia'; ctx.textAlign = 'center';
@@ -191,6 +195,15 @@ export function drawResults(ctx, state, t) {
     roundRect(ctx, 560, y - 8, Math.max(4, 300 * (s.score / 100)), 20, 10); ctx.fill();
     ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'left';
     ctx.fillText(s.done ? String(s.score) : '— not flown', 872, y + 6);
+  });
+  // The five finished kites, hung in a row across the foot of the ledger —
+  // the empty gap under the last score bar now shows the festival line full.
+  // No tails: a tailed kite dangles ~100 px and crossed the footer line.
+  const kiteCols = [['#d7263d', '#f2b705'], ['#1b9aaa', '#f2b705'], ['#3fa34d', '#ffe9a0'], ['#3d3d4d', '#f2b705'], ['#2b3a8f', '#f2b705']];
+  g.scores.forEach((s, i) => {
+    const x = 480 + i * 80;
+    if (s.done) { glow(ctx, x, 535, 44, kiteCols[i][0], 0.45); drawKite(ctx, x, 535, 22, kiteCols[i][0], kiteCols[i][1], false); }
+    else { ctx.save(); ctx.globalAlpha = 0.35; drawKite(ctx, x, 535, 22, '#5a5a7a', '#8a8aa0', false); ctx.restore(); }
   });
   ctx.fillStyle = '#f2b705'; roundRect(ctx, 490, 620 - 0, 300, 48, 12); ctx.fill();
   ctx.fillStyle = '#2b1c0c'; ctx.font = 'bold 20px Georgia'; ctx.textAlign = 'center';

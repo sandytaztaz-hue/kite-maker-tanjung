@@ -3,6 +3,7 @@
 // hotspot actions fire on the click, never after a long walk.
 import { hotspotAt, NAV } from './rooms.js';
 import { clamp } from './random.js';
+import { TUNING } from './config.js';
 
 export function toStage(canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -54,7 +55,7 @@ export function resultsHit(x, y) {
 }
 
 export function keyWalk(state, keys, dt) {
-  const sp = 260 * dt;
+  const sp = TUNING.walkSpeed * dt;
   let dx = 0, dy = 0;
   if (keys['arrowleft'] || keys['a']) dx -= sp;
   if (keys['arrowright'] || keys['d']) dx += sp;
@@ -76,7 +77,7 @@ export function updateNaraWalk(state, dt) {
   const dx = n.tx - n.x, dy = n.ty - n.y;
   const d = Math.hypot(dx, dy);
   if (d < 4) { n.x = n.tx; n.y = n.ty; n.moving = false; return; }
-  const step = 260 * dt;
+  const step = TUNING.walkSpeed * dt;
   const k = Math.min(1, step / d);
   n.x += dx * k; n.y += dy * k;
   n.moving = true; n.walkPhase += dt;
